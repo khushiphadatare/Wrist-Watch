@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WristWorld - Booking</title>
+  <style>
+    :root{
+      --accent:#0d6efd;
+      --danger:#e11d48;
+      --muted:#f1f5f9;
+      --card:#ffffff;
+      --radius:14px;
+      --max-width:960px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;
+      background:#f5f7fb;
+      color:#111;
+      min-height:100vh;
+    }
+    header{
+      background:#fff;
+      border-bottom:1px solid #e5e7eb;
+      padding:14px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+    .logo{font-weight:800;font-size:20px;color:var(--accent);}
+    .step-indicator{
+      font-size:13px;
+      color:#6b7280;
+    }
+    .step-indicator span{
+      padding:3px 8px;
+      border-radius:999px;
+      background:#eef2ff;
+      color:#1d4ed8;
+      font-weight:600;
+      margin-right:6px;
+    }
+
+    .page{
+      max-width:var(--max-width);
+      margin:18px auto;
+      padding:0 16px 24px;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      border:1px solid #e5e7eb;
+      padding:16px 18px 18px;
+      box-shadow:0 10px 20px rgba(15,23,42,0.04);
+    }
+    h2{
+      font-size:20px;
+      margin-bottom:6px;
+    }
+    p.sub{
+      font-size:13px;
+      color:#6b7280;
+      margin-bottom:12px;
+    }
+
+    .field{
+      margin-bottom:10px;
+    }
+    .field label{
+      display:block;
+      font-size:13px;
+      font-weight:600;
+      margin-bottom:4px;
+    }
+    .req-star{
+      color:var(--danger);
+      margin-left:2px;
+    }
+    .field input,
+    .field select,
+    .field textarea{
+      width:100%;
+      padding:8px 10px;
+      border-radius:10px;
+      border:1px solid #d1d5db;
+      font-size:14px;
+      outline:none;
+      background:#fff;
+    }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 1px rgba(37,99,235,0.08);
+    }
+    .field input[readonly]{
+      background:#f9fafb;
+      color:#374151;
+      cursor:not-allowed;
+    }
+    textarea{
+      resize:vertical;
+      min-height:60px;
+    }
+
+    .two-col{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    @media(max-width:640px){
+      .two-col{
+        grid-template-columns:1fr;
+      }
+    }
+
+    .error{
+      font-size:12px;
+      color:var(--danger);
+      margin-top:2px;
+      display:none;
+    }
+
+    .actions{
+      margin-top:12px;
+      display:flex;
+      justify-content:flex-start;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .btn{
+      border-radius:999px;
+      border:none;
+      cursor:pointer;
+      font-size:14px;
+      padding:9px 14px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+    }
+    .btn-primary{
+      background:var(--accent);
+      color:#fff;
+      font-weight:600;
+    }
+    .btn-ghost{
+      background:#e5e7eb;
+      color:#111;
+    }
+
+    .message{
+      margin-top:10px;
+      font-size:13px;
+      padding:8px 10px;
+      border-radius:8px;
+      display:none;
+    }
+    .message.success{
+      background:#dcfce7;
+      color:#166534;
+      border:1px solid #bbf7d0;
+    }
+    .message.error{
+      background:#fee2e2;
+      color:#b91c1c;
+      border:1px solid #fecaca;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">WristWorld</div>
+    <div class="step-indicator">
+
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="card">
+      <h2>Order Details</h2>
+      <p class="sub">Please confirm your order details before proceeding to payment.</p>
+
+      <!-- Watch info (readonly, filled from men.html) -->
+      <div class="field">
+        <label>Watch Name<span class="req-star">*</span></label>
+        <input type="text" id="watchName" name="watchName" readonly />
+        <div class="error" id="errWatch">Watch details missing. Please go back and select a watch again.</div>
+      </div>
+
+      <div class="field">
+        <label>Watch Price (₹)<span class="req-star">*</span></label>
+        <input type="text" id="watchPrice" name="watchPrice" readonly />
+        <div class="error" id="errPrice">Price not available.</div>
+      </div>
+
+      <!-- Customer booking fields -->
+      <div class="two-col">
+        <div class="field">
+          <label>Full Name<span class="req-star">*</span></label>
+          <input type="text" id="custName" />
+          <div class="error" id="errName">Please enter your name.</div>
+        </div>
+        <div class="field">
+          <label>Email<span class="req-star">*</span></label>
+          <input type="email" id="custEmail" />
+          <div class="error" id="errEmail">Please enter a valid email.</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label>Phone<span class="req-star">*</span></label>
+          <input type="tel" id="custPhone" placeholder="10-digit mobile number" />
+          <div class="error" id="errPhone">Please enter a valid 10-digit phone number.</div>
+        </div>
+        <div class="field">
+          <label>Preferred Delivery Date<span class="req-star">*</span></label>
+          <input type="date" id="deliveryDate" />
+          <div class="error" id="errDate">Please choose a delivery date.</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Address<span class="req-star">*</span></label>
+        <textarea id="custAddress" placeholder="House no, street, city, pincode"></textarea>
+        <div class="error" id="errAddress">Please enter your address.</div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" id="clearBtn">Clear</button>
+        <button type="button" class="btn btn-primary" id="confirmBookingBtn">Confirm Order</button>
+      </div>
+
+      <div class="message success" id="bookingMessage">
+        Booking details are valid. You can now proceed to payment.
+      </div>
+      <div class="message error" id="bookingError">
+        Please correct the highlighted fields.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ---- Helper: get query param (for watch name & price from men.html) ----
+    function getQueryParam(name){
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(name);
+    }
+
+    // ---- Initialize watch data from URL ----
+    function initWatchFromURL(){
+      const wName = getQueryParam('watch');
+      const wPrice = getQueryParam('price');
+
+      const watchNameInput = document.getElementById('watchName');
+      const watchPriceInput = document.getElementById('watchPrice');
+      const errWatch = document.getElementById('errWatch');
+      const errPrice = document.getElementById('errPrice');
+
+      if(!wName){
+        errWatch.style.display = 'block';
+      }else{
+        watchNameInput.value = wName;
+        errWatch.style.display = 'none';
+      }
+
+      if(!wPrice){
+        errPrice.style.display = 'block';
+      }else{
+        watchPriceInput.value = wPrice;
+        errPrice.style.display = 'none';
+      }
+    }
+
+    // ---- Clear form ----
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      document.getElementById('custName').value = '';
+      document.getElementById('custEmail').value = '';
+      document.getElementById('custPhone').value = '';
+      document.getElementById('deliveryDate').value = '';
+      document.getElementById('custAddress').value = '';
+
+      document.querySelectorAll('.error').forEach(e => e.style.display = 'none');
+      document.getElementById('bookingMessage').style.display = 'none';
+      document.getElementById('bookingError').style.display = 'none';
+    });
+
+    // ---- Validation for booking ----
+    function validateBooking(){
+      let ok = true;
+
+      function showError(id, condition){
+        const el = document.getElementById(id);
+        if(condition){
+          el.style.display = 'block';
+          ok = false;
+        }else{
+          el.style.display = 'none';
+        }
+      }
+
+      const watchName = document.getElementById('watchName').value.trim();
+      const watchPrice = document.getElementById('watchPrice').value.trim();
+      const name = document.getElementById('custName').value.trim();
+      const email = document.getElementById('custEmail').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const date = document.getElementById('deliveryDate').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+
+      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      const phoneValid = /^\d{10}$/.test(phone);
+
+      showError('errWatch', !watchName);
+      showError('errPrice', !watchPrice);
+      showError('errName', !name);
+      showError('errEmail', !emailValid);
+      showError('errPhone', !phoneValid);
+      showError('errDate', !date);
+      showError('errAddress', !address);
+
+      const msg = document.getElementById('bookingMessage');
+      const errMsg = document.getElementById('bookingError');
+
+      if(ok){
+        errMsg.style.display = 'none';
+        msg.style.display = 'block';
+      }else{
+        msg.style.display = 'none';
+        errMsg.style.display = 'block';
+      }
+
+      return ok;
+    }
+
+    // ---- Confirm Booking button: validate + redirect to payment.html ----
+    document.getElementById('confirmBookingBtn').addEventListener('click', function(e){
+      e.preventDefault();
+
+      const valid = validateBooking();
+      if(!valid) return;  // stop if any error
+
+      // Get watch name & price
+      const watchName = document.getElementById('watchName').value.trim();
+      const watchPrice = document.getElementById('watchPrice').value.trim();
+
+      // Build payment URL
+      const url = 'payment.html?watch=' + encodeURIComponent(watchName) +
+                  '&price=' + encodeURIComponent(watchPrice);
+
+      // Optional: small delay so the green message is visible
+      setTimeout(function(){
+        window.location.href = url;
+      }, 800);
+    });
+// ---- Read watch name & price from URL ----
+function getQueryParam(name){
+  const urlParams = new URLSearchParams(window.location.search);
+  return urlParams.get(name);
+}
+
+function initWatchFromURL(){
+  const wName = getQueryParam('watch');
+  const wPrice = getQueryParam('price');
+
+  const watchNameInput = document.getElementById('watchName');
+  const watchPriceInput = document.getElementById('watchPrice');
+  const errWatch = document.getElementById('errWatch');
+  const errPrice = document.getElementById('errPrice');
+
+  if(!wName){
+    // show error if user opened booking.html directly
+    errWatch.style.display = 'block';
+  }else{
+    watchNameInput.value = wName;
+    errWatch.style.display = 'none';
+  }
+
+  if(!wPrice){
+    errPrice.style.display = 'block';
+  }else{
+    watchPriceInput.value = wPrice;
+    errPrice.style.display = 'none';
+  }
+}
+
+    // ---- On page load ----
+    window.addEventListener('DOMContentLoaded', () => {
+      initWatchFromURL();
+    });
+  </script>
+</body>
+</html>

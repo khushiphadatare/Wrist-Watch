@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Watch Order</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background: #ffffff;
+      max-width: 600px;
+      width: 100%;
+      padding: 20px 25px 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    p.subtitle {
+      text-align: center;
+      font-size: 14px;
+      margin-bottom: 20px;
+      color: #666;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 14px;
+      color: #333;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fafafa;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: #007bff;
+      box-shadow: 0 0 3px rgba(0,123,255,0.4);
+      background: #fff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .error {
+      color: #d10000;
+      font-size: 12px;
+      margin-top: 3px;
+      min-height: 14px;
+    }
+
+    .payment-options {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+    }
+
+    .payment-options label {
+      font-weight: normal;
+    }
+
+    .btn-row {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      outline: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .btn-submit {
+      background: #007bff;
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-reset {
+      background: #e0e0e0;
+      color: #333;
+      flex: 0 0 110px;
+    }
+
+    .btn-submit:hover {
+      background: #0056b3;
+    }
+
+    .btn-reset:hover {
+      background: #c7c7c7;
+    }
+
+    .success-message {
+      margin-top: 15px;
+      padding: 10px;
+      background: #e2f7e2;
+      border: 1px solid #79d279;
+      color: #267326;
+      border-radius: 5px;
+      font-size: 14px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Watch Order Form</h2>
+    <p class="subtitle">Please fill all details carefully before proceeding to payment.</p>
+
+    <form id="OrderForm" action="order_process.php" method="POST" novalidate>
+
+      <!-- Full Name -->
+      <div class="form-group">
+        <label for="fullName">Full Name *</label>
+        <input type="text" id="fullName" placeholder="Enter your full name">
+        <div class="error" id="fullNameError"></div>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input type="email" id="email" placeholder="example@gmail.com">
+        <div class="error" id="emailError"></div>
+      </div>
+
+      <!-- Phone -->
+      <div class="form-group">
+        <label for="phone">Phone Number *</label>
+        <input type="tel" id="phone" placeholder="10-digit mobile number">
+        <div class="error" id="phoneError"></div>
+      </div>
+
+      <!-- Watch Name -->
+      <div class="form-group">
+        <label for="watchName">Watch Name *</label>
+        <input type="text" id="watchName" placeholder="Enter selected watch name">
+        <div class="error" id="watchNameError"></div>
+      </div>
+
+      <!-- Quantity -->
+      <div class="form-group">
+        <label for="quantity">Quantity *</label>
+        <input type="number" id="quantity" min="1" max="5" value="1">
+        <div class="error" id="quantityError"></div>
+      </div>
+
+      <!-- Address -->
+      <div class="form-group">
+        <label for="address">Delivery Address *</label>
+        <textarea id="address" placeholder="House no., street, city, pincode"></textarea>
+        <div class="error" id="addressError"></div>
+      </div>
+
+      <!-- Date & Time -->
+      <div class="form-group">
+        <label for="date">Preferred Delivery Date *</label>
+        <input type="date" id="date">
+        <div class="error" id="dateError"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="time">Preferred Delivery Time *</label>
+        <input type="time" id="time">
+        <div class="error" id="timeError"></div>
+      </div>
+
+      <!-- Payment Method -->
+      <div class="form-group">
+        <label>Payment Method *</label>
+        <div class="payment-options">
+          <label><input type="radio" name="paymentMethod" value="UPI"> UPI</label>
+          <label><input type="radio" name="paymentMethod" value="Card"> Card</label>
+          <label><input type="radio" name="paymentMethod" value="COD"> Cash on Delivery</label>
+        </div>
+        <div class="error" id="paymentError"></div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="btn-row">
+        <button type="button" class="btn-reset" id="resetBtn">Clear</button>
+        <button type="submit" class="btn-submit"> Confirm Order</button>
+      </div>
+
+      <!-- Success Message -->
+      <div class="success-message" id="successMessage">
+        Order details are valid. You can now proceed to payment.
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // Set min date to today
+    (function setMinDate() {
+      const dateInput = document.getElementById('date');
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, '0');
+      const day = String(today.getDate()).padStart(2, '0');
+      const minDate = `${year}-${month}-${day}`;
+      dateInput.min = minDate;
+    })();
+
+    const form = document.getElementById('OrderForm');
+    const successMessage = document.getElementById('successMessage');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); // prevent real submit
+      successMessage.style.display = 'none';
+
+      let isValid = true;
+
+      // Fetch values
+      const fullName = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const watchName = document.getElementById('watchName').value.trim();
+      const quantity = document.getElementById('quantity').value.trim();
+      const address = document.getElementById('address').value.trim();
+      const date = document.getElementById('date').value;
+      const time = document.getElementById('time').value;
+      const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked');
+
+      // Clear previous errors
+      clearError('fullNameError');
+      clearError('emailError');
+      clearError('phoneError');
+      clearError('watchNameError');
+      clearError('quantityError');
+      clearError('addressError');
+      clearError('dateError');
+      clearError('timeError');
+      clearError('paymentError');
+
+      // Name validation: required, letters and spaces only, min length 3
+      if (fullName === '') {
+        setError('fullNameError', 'Full name is required.');
+        isValid = false;
+      } else if (!/^[A-Za-z ]+$/.test(fullName)) {
+        setError('fullNameError', 'Name should contain only letters and spaces.');
+        isValid = false;
+      } else if (fullName.length < 3) {
+        setError('fullNameError', 'Name should be at least 3 characters.');
+        isValid = false;
+      }
+
+      // Email validation: basic pattern
+      if (email === '') {
+        setError('emailError', 'Email is required.');
+        isValid = false;
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setError('emailError', 'Enter a valid email (e.g., name@example.com).');
+        isValid = false;
+      }
+
+      // Phone validation: 10 digits only
+      if (phone === '') {
+        setError('phoneError', 'Phone number is required.');
+        isValid = false;
+      } else if (!/^[0-9]{10}$/.test(phone)) {
+        setError('phoneError', 'Enter a valid 10-digit mobile number.');
+        isValid = false;
+      }
+
+      // Watch name: required
+      if (watchName === '') {
+        setError('watchNameError', 'Watch name is required.');
+        isValid = false;
+      }
+
+      // Quantity: required, between 1 and 5
+      const qtyNumber = Number(quantity);
+      if (quantity === '') {
+        setError('quantityError', 'Quantity is required.');
+        isValid = false;
+      } else if (isNaN(qtyNumber) || qtyNumber < 1) {
+        setError('quantityError', 'Quantity must be at least 1.');
+        isValid = false;
+      } else if (qtyNumber > 5) {
+        setError('quantityError', 'You can order maximum 5 watches at a time.');
+        isValid = false;
+      }
+
+      // Address
+      if (address === '') {
+        setError('addressError', 'Delivery address is required.');
+        isValid = false;
+      } else if (address.length < 10) {
+        setError('addressError', 'Address should be at least 10 characters.');
+        isValid = false;
+      }
+
+      // Date
+      if (date === '') {
+        setError('dateError', 'Please select preferred delivery date.');
+        isValid = false;
+      }
+
+      // Time
+      if (time === '') {
+        setError('timeError', 'Please select preferred delivery time.');
+        isValid = false;
+      }
+
+      // Payment method
+      if (!paymentMethod) {
+        setError('paymentError', 'Please select a payment method.');
+        isValid = false;
+      }
+
+      if (isValid) {
+        // All validation passed
+        successMessage.style.display = 'block';
+
+        // 👉 Later you can redirect to payment page like:
+        // window.location.href = "payment.html";
+        //
+        // or send data using fetch/AJAX to PHP page.
+        console.log("Order data is valid. Ready for payment page.");
+      }
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', function () {
+      form.reset();
+      successMessage.style.display = 'none';
+      clearError('fullNameError');
+      clearError('emailError');
+      clearError('phoneError');
+      clearError('watchNameError');
+      clearError('quantityError');
+      clearError('addressError');
+      clearError('dateError');
+      clearError('timeError');
+      clearError('paymentError');
+    });
+
+    function setError(id, message) {
+      document.getElementById(id).textContent = message;
+    }
+
+    function clearError(id) {
+      document.getElementById(id).textContent = '';
+    }
+  </script>
+
+</body>
+</html>

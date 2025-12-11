@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BricsWatch - Registration</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+ /* PAGE background: pure white */
+        body {
+            background-color: #ffffff; /* white page */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* FORM BOX: sky-blue card */
+        .container {
+            background-color: #e0f2ff; /* light sky-blue box */
+            padding: 25px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid #9cc9ff;
+        }
+
+
+
+        .container h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #0b4f7b; /* darker blue text */
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 4px;
+            color: #074364;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 8px 10px;
+            font-size: 14px;
+            border-radius: 5px;
+            border: 1px solid #99c2ff;
+            outline: none;
+            background-color: #ffffff;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: #3b82f6; /* sky-blue focus */
+            box-shadow: 0 0 0 1px rgba(59,130,246,0.25);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .gender-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 4px;
+        }
+
+        .gender-group label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: normal;
+        }
+
+        .error {
+            color: red;
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .success-message {
+            color: green;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 10px;
+            background-color: #0ea5e9; /* main skyblue button */
+            color: white;
+            font-size: 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .btn-submit:hover {
+            background-color: #0284c7; /* darker on hover */
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>WristWorld Registration</h2>
+    <div id="successMessage" class="success-message"></div>
+
+    <form id="registrationForm" action="../registration.php" method="POST" onsubmit="return validateForm();">
+
+        <!-- Full Name -->
+        <div class="form-group">
+            <label for="fullName">Full Name *</label>
+            <input type="text" id="fullName" name="fullName" placeholder="Enter your full name">
+            <div id="nameError" class="error"></div>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+            <label for="email">Email *</label>
+            <input type="email" id="email" name="email" placeholder="example@domain.com">
+            <div id="emailError" class="error"></div>
+        </div>
+
+        <!-- Phone -->
+        <div class="form-group">
+            <label for="phone">Phone Number *</label>
+            <input type="text" id="phone" name="phone" placeholder="10-digit mobile number">
+            <div id="phoneError" class="error"></div>
+        </div>
+
+        <!-- Address -->
+        <div class="form-group">
+            <label for="address">Address *</label>
+            <textarea id="address" name="address" placeholder="House No, Street, Area"></textarea>
+            <div id="addressError" class="error"></div>
+        </div>
+
+        <!-- City -->
+        <div class="form-group">
+            <label for="city">City *</label>
+            <input type="text" id="city" name="city" placeholder="Enter your city">
+            <div id="cityError" class="error"></div>
+        </div>
+
+        <!-- State -->
+        <div class="form-group">
+            <label for="state">State *</label>
+            <input type="text" id="state" name="state" placeholder="Enter your state">
+            <div id="stateError" class="error"></div>
+        </div>
+
+        <!-- Pincode -->
+        <div class="form-group">
+            <label for="pincode">Pincode *</label>
+            <input type="text" id="pincode" name="pincode" placeholder="6-digit pincode">
+            <div id="pincodeError" class="error"></div>
+        </div>
+
+        <!-- Gender -->
+        <div class="form-group">
+            <label>Gender *</label>
+            <div class="gender-group">
+                <label><input type="radio" name="gender" value="Male"> Male</label>
+                <label><input type="radio" name="gender" value="Female"> Female</label>
+                <label><input type="radio" name="gender" value="Other"> Other</label>
+            </div>
+            <div id="genderError" class="error"></div>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+            <label for="password">Password *</label>
+            <input type="password" id="password" name="password" placeholder="Min 8 characters">
+            <div id="passwordError" class="error"></div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="form-group">
+            <label for="confirmPassword">Confirm Password *</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter password">
+            <div id="confirmPasswordError" class="error"></div>
+        </div>
+
+        <button type="submit" class="btn-submit">Register</button>
+    </form>
+</div>
+
+<script>
+    /* your same validateForm() function – unchanged */
+    function validateForm() {
+        // Clear old errors
+        document.getElementById("successMessage").innerText = "";
+        document.getElementById("nameError").innerText = "";
+        document.getElementById("emailError").innerText = "";
+        document.getElementById("phoneError").innerText = "";
+        document.getElementById("addressError").innerText = "";
+        document.getElementById("cityError").innerText = "";
+        document.getElementById("stateError").innerText = "";
+        document.getElementById("pincodeError").innerText = "";
+        document.getElementById("genderError").innerText = "";
+        document.getElementById("passwordError").innerText = "";
+        document.getElementById("confirmPasswordError").innerText = "";
+
+        let isValid = true;
+
+        const fullName = document.getElementById("fullName").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const phone = document.getElementById("phone").value.trim();
+        const address = document.getElementById("address").value.trim();
+        const city = document.getElementById("city").value.trim();
+        const state = document.getElementById("state").value.trim();
+        const pincode = document.getElementById("pincode").value.trim();
+        const gender = document.querySelector('input[name="gender"]:checked');
+        const password = document.getElementById("password").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+
+        const namePattern = /^[A-Za-z\s]+$/;
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const phonePattern = /^[0-9]{10}$/;
+        const addressPattern = /^[A-Za-z0-9\s,.\-#]+$/;
+        const cityStatePattern = /^[A-Za-z\s]+$/;
+        const pincodePattern = /^[0-9]{6}$/;
+
+        if (fullName === "") {
+            document.getElementById("nameError").innerText = "Name is required.";
+            isValid = false;
+        } else if (!namePattern.test(fullName)) {
+            document.getElementById("nameError").innerText = "Name should contain only letters and spaces.";
+            isValid = false;
+        }
+
+        if (email === "") {
+            document.getElementById("emailError").innerText = "Email is required.";
+            isValid = false;
+        } else if (!emailPattern.test(email)) {
+            document.getElementById("emailError").innerText = "Please enter a valid email address.";
+            isValid = false;
+        }
+
+        if (phone === "") {
+            document.getElementById("phoneError").innerText = "Phone number is required.";
+            isValid = false;
+        } else if (!phonePattern.test(phone)) {
+            document.getElementById("phoneError").innerText = "Phone number must be exactly 10 digits.";
+            isValid = false;
+        }
+
+        if (address === "") {
+            document.getElementById("addressError").innerText = "Address is required.";
+            isValid = false;
+        } else if (!addressPattern.test(address)) {
+            document.getElementById("addressError").innerText = "Address can contain letters, numbers, spaces, comma, dot, - and #.";
+            isValid = false;
+        }
+
+        if (city === "") {
+            document.getElementById("cityError").innerText = "City is required.";
+            isValid = false;
+        } else if (!cityStatePattern.test(city)) {
+            document.getElementById("cityError").innerText = "City should contain only letters and spaces.";
+            isValid = false;
+        }
+
+        if (state === "") {
+            document.getElementById("stateError").innerText = "State is required.";
+            isValid = false;
+        } else if (!cityStatePattern.test(state)) {
+            document.getElementById("stateError").innerText = "State should contain only letters and spaces.";
+            isValid = false;
+        }
+
+        if (pincode === "") {
+            document.getElementById("pincodeError").innerText = "Pincode is required.";
+            isValid = false;
+        } else if (!pincodePattern.test(pincode)) {
+            document.getElementById("pincodeError").innerText = "Pincode must be exactly 6 digits.";
+            isValid = false;
+        }
+
+        if (!gender) {
+            document.getElementById("genderError").innerText = "Please select your gender.";
+            isValid = false;
+        }
+
+        if (password === "") {
+            document.getElementById("passwordError").innerText = "Password is required.";
+            isValid = false;
+        } else if (password.length < 8) {
+            document.getElementById("passwordError").innerText = "Password must be at least 8 characters long.";
+            isValid = false;
+        }
+
+        if (confirmPassword === "") {
+            document.getElementById("confirmPasswordError").innerText = "Please confirm your password.";
+            isValid = false;
+        } else if (password !== confirmPassword) {
+            document.getElementById("confirmPasswordError").innerText = "Passwords do not match.";
+            isValid = false;
+        }
+
+        if (isValid) {
+            document.getElementById("successMessage").innerText =
+                "All validations passed. Form is ready to submit!";
+        }
+
+        return isValid;
+    }
+</script>
+
+</body>
+</html>

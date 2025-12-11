@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>WristWorld - Contact Us</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root{
+      --primary:#0ea5e9;   /* sky blue for logo */
+      --text:#111827;
+      --muted:#6b7280;
+      --border:#e5e7eb;
+      --page-bg:#f3f4f6;
+      --card-bg:#ffffff;
+      --radius:10px;
+      font-family: system-ui,-apple-system,"Segoe UI",sans-serif;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+
+    body{
+      background:var(--page-bg);
+      color:var(--text);
+    }
+
+    .page{
+      max-width:1100px;
+      margin:0 auto;
+      padding:16px;
+    }
+
+    /* ---------- Map image ---------- */
+    .map-wrapper{
+      width:100%;
+      border-radius:12px;
+      overflow:hidden;
+      margin-bottom:24px;
+      box-shadow:0 10px 30px rgba(15,23,42,0.12);
+      cursor:pointer;
+      background:#d1d5db;
+    }
+    .map-wrapper img{
+      width:100%;
+      height:auto;
+      display:block;
+    }
+
+    /* ---------- Layout below map ---------- */
+    .layout{
+      display:grid;
+      grid-template-columns: 1.1fr 1.2fr;
+      gap:40px;
+      align-items:flex-start;
+    }
+
+    /* LEFT: information */
+    .info-title{
+      font-size:12px;
+      letter-spacing:2px;
+      text-transform:uppercase;
+      color:var(--muted);
+      margin-bottom:4px;
+    }
+    .info h1{
+      font-size:32px;
+      margin-bottom:12px;
+    }
+    .info p{
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.6;
+      margin-bottom:24px;
+    }
+    .location-title{
+      font-weight:600;
+      margin-bottom:6px;
+    }
+    .location-text{
+      font-size:14px;
+      line-height:1.6;
+      color:var(--text);
+    }
+
+    /* WristWorld logo */
+    .logo-row{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:12px;
+    }
+    .logo-box{
+      width:40px;
+      height:40px;
+      border-radius:999px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      font-size:16px;
+      background:rgba(14,165,233,0.1);
+      color:var(--primary);
+      border:1px solid rgba(14,165,233,0.4);
+    }
+    .logo-text{
+      font-weight:600;
+      font-size:16px;
+    }
+
+    /* RIGHT: contact form */
+    .form-card{
+      background:var(--card-bg);
+      border-radius:var(--radius);
+      padding:24px;
+      box-shadow:0 10px 30px rgba(15,23,42,0.08);
+      border:1px solid var(--border);
+    }
+    .input-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+      margin-bottom:16px;
+    }
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    label{
+      font-size:13px;
+      color:var(--muted);
+    }
+    input, textarea{
+      width:100%;
+      border-radius:var(--radius);
+      border:1px solid var(--border);
+      padding:10px 12px;
+      font-size:14px;
+      outline:none;
+      background:#f9fafb;
+      transition:border 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    input:focus, textarea:focus{
+      border-color:var(--primary);
+      background:#ffffff;
+      box-shadow:0 0 0 1px rgba(14,165,233,0.25);
+    }
+    textarea{
+      resize:vertical;
+      min-height:120px;
+      margin-bottom:20px;
+    }
+
+    .error{
+      font-size:12px;
+      color:#dc2626;
+      min-height:14px;
+    }
+
+    .btn{
+      border:none;
+      cursor:pointer;
+      background:#111827;
+      color:#ffffff;
+      padding:12px 26px;
+      font-size:13px;
+      letter-spacing:1px;
+      text-transform:uppercase;
+      border-radius:0;
+      transition:background 0.2s, transform 0.06s;
+    }
+    .btn:hover{
+      background:#0f172a;
+      transform:translateY(-1px);
+    }
+
+    /* Map modal */
+    .modal-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.45);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:50;
+    }
+    .modal{
+      width:90%;
+      max-width:900px;
+      background:#ffffff;
+      border-radius:12px;
+      overflow:hidden;
+      box-shadow:0 25px 70px rgba(15,23,42,0.45);
+      position:relative;
+    }
+    .modal iframe{
+      width:100%;
+      height:450px;
+      border:0;
+      display:block;
+    }
+    .modal-close{
+      position:absolute;
+      top:10px;
+      right:14px;
+      background:#111827;
+      color:#ffffff;
+      border:none;
+      border-radius:999px;
+      width:28px;
+      height:28px;
+      cursor:pointer;
+      font-size:16px;
+      line-height:1;
+    }
+
+    @media (max-width:900px){
+      .layout{
+        grid-template-columns:1fr;
+        gap:24px;
+      }
+    }
+    @media (max-width:640px){
+      .input-row{
+        grid-template-columns:1fr;
+      }
+      .form-card{
+        padding:18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- MAP IMAGE (click to open real map) -->
+    <div class="map-wrapper" id="mapThumb">
+      <!-- put your map screenshot here -->
+      <img src="map-preview.jpg" alt="Map of Ganesh Colony, Vilaspur, Varye Satara">
+    </div>
+
+    <div class="layout">
+      <!-- LEFT SIDE: INFO -->
+      <section class="info">
+        <div class="logo-row">
+          <div class="logo-box">WW</div>
+          <div class="logo-text">WristWorld</div>
+        </div>
+
+        <div class="info-title">Information</div>
+        <h1>Contact Us</h1>
+        <p>
+          Have a question about our watches, your order, or service? Reach out to us
+          using the form and we will get back to you as soon as possible.
+        </p>
+
+        <div class="location-title">Satara</div>
+        <div class="location-text">
+          Ganesh Colony, Vilaspur, Varye, Satara<br>
+          +91 8788655788
+        </div>
+      </section>
+
+      <!-- RIGHT SIDE: CONTACT FORM -->
+      <section class="form-card">
+        <form id="contactForm" novalidate>
+          <div class="input-row">
+            <div class="field">
+              <label for="name">Name*</label>
+              <input type="text" id="name" name="name"placeholder="Your name" required minlength="3">
+              <span class="error" id="err-name"></span>
+            </div>
+
+            <div class="field">
+              <label for="email">Email*</label>
+              <input type="email" id="email" name="email" placeholder="you@example.com" required>
+              <span class="error" id="err-email"></span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="message">Message*</label>
+            <textarea id="message" name="message" placeholder="Write your message here..." required minlength="10"></textarea>
+            <span class="error" id="err-message"></span>
+          </div>
+
+          <button type="submit" class="btn">Send Message</button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <!-- MAP MODAL -->
+  <div class="modal-backdrop" id="mapModal">
+    <div class="modal">
+      <button class="modal-close" id="closeMap">&times;</button>
+      <!-- Google Maps embed for your address -->
+      <iframe
+        loading="lazy"
+        allowfullscreen
+        referrerpolicy="no-referrer-when-downgrade"
+        src="https://www.google.com/maps?q=Ganesh%20Colony,%20Satara&output=embed">
+      </iframe>
+    </div>
+  </div>
+
+  <script>
+    // simple validation
+    const form = document.getElementById('contactForm');
+    const fields = {
+      name: document.getElementById('name'),
+      email: document.getElementById('email'),
+      message: document.getElementById('message')
+    };
+    const errors = {
+      name: document.getElementById('err-name'),
+      email: document.getElementById('err-email'),
+      message: document.getElementById('err-message')
+    };
+
+    function validateName(v){
+      if(!v.trim()) return "Please enter your name.";
+      if(v.trim().length < 3) return "Name must be at least 3 characters.";
+      return "";
+    }
+    function validateEmail(v){
+      if(!v.trim()) return "Please enter your email.";
+      const re = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+      if(!re.test(v.trim())) return "Please enter a valid email address.";
+      return "";
+    }
+    function validateMessage(v){
+      if(!v.trim()) return "Please enter a message.";
+      if(v.trim().length < 10) return "Message should be at least 10 characters.";
+      return "";
+    }
+
+    const validators = { name:validateName, email:validateEmail, message:validateMessage };
+
+    Object.keys(fields).forEach(id=>{
+      fields[id].addEventListener('input',()=>{
+        const msg = validators[id](fields[id].value);
+        errors[id].textContent = msg;
+      });
+    });
+
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      let hasError = false;
+      Object.keys(fields).forEach(id=>{
+        const msg = validators[id](fields[id].value);
+        errors[id].textContent = msg;
+        if(msg) hasError = true;
+      });
+      if(!hasError){
+        alert("Thank you! Your message has been sent."); // you can replace with real submit
+        form.reset();
+      }
+    });
+
+    // Map modal open/close
+    const mapThumb = document.getElementById('mapThumb');
+    const mapModal = document.getElementById('mapModal');
+    const closeMap = document.getElementById('closeMap');
+
+    mapThumb.addEventListener('click', () => {
+      mapModal.style.display = 'flex';
+    });
+    closeMap.addEventListener('click', () => {
+      mapModal.style.display = 'none';
+    });
+    mapModal.addEventListener('click', (e) => {
+      if(e.target === mapModal){
+        mapModal.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>

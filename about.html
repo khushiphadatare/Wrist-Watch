@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>WristWorld - About Us</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body{
+      background:#ffffff;
+      color:#111827;
+    }
+
+    a{ text-decoration:none; color:inherit; }
+
+    /* Top mini bar (optional) */
+    .top-bar{
+      background:#111827;
+      color:#f9fafb;
+      font-size:12px;
+      text-align:center;
+      padding:6px 10px;
+    }
+
+    /* Header / nav */
+    .header{
+      border-bottom:1px solid #e5e7eb;
+      padding:14px 40px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+    }
+
+.logo{
+  font-weight:700;
+  font-size:20px;
+  letter-spacing:1px;
+  color:#0ea5e9;        /* full sky-blue logo */
+}
+
+
+
+    .nav-links{
+      display:flex;
+      gap:24px;
+      font-size:14px;
+    }
+    .nav-links a{
+      position:relative;
+      padding-bottom:4px;
+    }
+    .nav-links a.active::after{
+      content:"";
+      position:absolute;
+      left:0;
+      bottom:0;
+      width:100%;
+      height:2px;
+      background:#111827;
+    }
+
+    /* Breadcrumb / page title row */
+    .page-header{
+      padding:18px 40px 10px;
+      font-size:13px;
+      color:#6b7280;
+    }
+    .page-header strong{
+      color:#111827;
+    }
+
+    /* Hero banner */
+    .hero{
+      width:100%;
+      background:#cfe9f6;
+      position:relative;
+      overflow:hidden;
+      text-align:center;
+    }
+    .hero-img{
+      width:100%;
+      height:200px;
+      object-fit:cover;
+      display:block;
+    }
+    .hero-title{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:32px;
+      font-weight:600;
+      color:#ffffff;
+      text-shadow:0 2px 6px rgba(0,0,0,0.4);
+    }
+
+    /* Main content */
+    .content{
+      max-width:1100px;
+      margin:40px auto 60px;
+      padding:0 20px;
+    }
+
+    .about-main-img{
+      width:100%;
+      max-width:800px;
+      margin:0 auto 30px;
+      display:block;
+      object-fit:cover;
+      border-radius:4px;
+    }
+
+    .info-columns{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:30px;
+      margin-top:10px;
+    }
+
+    .info-box h3{
+      font-size:18px;
+      margin-bottom:8px;
+    }
+    .info-box p{
+      font-size:14px;
+      color:#4b5563;
+      line-height:1.6;
+    }
+
+    @media (max-width:900px){
+      .header{
+        padding:12px 16px;
+      }
+      .page-header{
+        padding:14px 16px 8px;
+      }
+      .info-columns{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- optional top bar -->
+  <div class="top-bar">
+    Free shipping on selected watches • 30-day return policy
+  </div>
+
+  <!-- header -->
+  <header class="header">
+    <div class="logo">WristWorld</div>
+
+    <nav class="nav-links">
+      <a href="home.html">Home</a>
+      <a href="#" class="active">About</a>
+      <a href="repair.html">Repairing</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <!-- breadcrumb + page label -->
+  <div class="page-header">
+    Home / <strong>About Us</strong>
+  </div>
+
+  <!-- hero banner (you will change the image src) -->
+  <section class="hero">
+    <!-- replace banner-placeholder.jpg with your own banner image -->
+    <img src="about.jpg" alt="About WristWorld" class="hero-img">
+    <div class="hero-title">About Us</div>
+  </section>
+
+  <!-- main content -->
+  <main class="content">
+    <!-- large image (you will replace src) -->
+    <img src="brands.jpg" alt="Our store" class="about-main-img">
+
+    <section class="info-columns">
+      <div class="info-box">
+        <h3>Who We Are ?</h3>
+        <p>
+         <p>
+  WristWorld is a dedicated watch and watch–repair studio. We not only sell
+  stylish and reliable timepieces, but also restore your old favourites with
+  professional care. From classic analog watches to modern smart and digital
+  designs, our team treats every watch like a story worth keeping alive.
+</p>
+
+        </p>
+      </div>
+
+      <div class="info-box">
+        <h3>What We Do ?</h3>
+        <p>
+          <p>
+  We help you at every step of your watch journey. You can explore and buy new
+  watches, replace straps, and get battery or glass changes. Our technicians
+  handle repairs such as cleaning, setting time accuracy, fixing dials and
+  hands, and basic servicing so your watch runs smoothly and looks as good as
+  new.
+</p>
+
+        </p>
+      </div>
+
+      <div class="info-box">
+        <h3>Why Choose Us</h3>
+        <p>
+         <p>
+  We combine trusted products with honest, affordable repairing service. Each
+  repair is done carefully and only after explaining the issue and cost
+  clearly. We use quality parts, aim for quick delivery, and keep you updated
+  on the repair status. Whether you buy a new watch or repair an old one,
+  WristWorld makes sure you get value, transparency, and friendly support.
+</p>
+
+        </p>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>

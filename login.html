@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login - WristWorld</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      color: #111;
+    }
+
+    header {
+      background: #111;
+      color: #fff;
+      padding: 12px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header .logo {
+      font-size: 1.4rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    header nav a {
+      color: #fff;
+      text-decoration: none;
+      margin-left: 18px;
+      font-size: 0.95rem;
+    }
+
+    header nav a:hover {
+      text-decoration: underline;
+    }
+
+    .page-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      padding: 24px 22px;
+      border: 1px solid #e5e5e5;
+    }
+
+    .login-title {
+      font-size: 1.6rem;
+      margin-bottom: 4px;
+      text-align: center;
+      color: #111;
+    }
+
+    .login-subtitle {
+      font-size: 0.88rem;
+      color: #555;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      color: #222;
+    }
+
+    .form-input-wrapper {
+      position: relative;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      background: #fafafa;
+      color: #111;
+      font-size: 0.9rem;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #f6b400;
+      box-shadow: 0 0 0 1px rgba(246,180,0,0.3);
+      background: #fff;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.8rem;
+      color: #f6b400;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .error-text {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: #d30000;
+      display: none;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+      color: #555;
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 10px 0;
+      border-radius: 999px;
+      border: none;
+      background: #111;
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .extra-links {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      text-align: center;
+      color: #666;
+    }
+
+    .extra-links a {
+      color: #f6b400;
+      text-decoration: none;
+    }
+
+    .login-footer-note {
+      margin-top: 12px;
+      font-size: 0.76rem;
+      text-align: center;
+      color: #999;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #111;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">WristWorld</div>
+  <nav>
+    <a href="index1.html">Home</a>
+    <a href="men.html">Men</a>
+    <a href="female.html">Women</a>
+    <a href="repairing.html">Stores</a>
+    <a href="login.html">Login</a>
+  </nav>
+</header>
+
+<div class="page-wrapper">
+  <div class="login-card">
+
+    <h1 class="login-title">Welcome Back</h1>
+    <p class="login-subtitle">Login to continue exploring premium wristwatches.</p>
+
+    <form id="loginForm" action="login_process.php" method="POST" autocomplete="off">
+
+      <!-- Email -->
+      <div class="form-group">
+        <label class="form-label" for="email">Email</label>
+        <div class="form-input-wrapper">
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="form-input"
+            placeholder="name@example.com"
+            required
+          />
+        </div>
+        <div class="error-text" id="emailError">
+          Please enter a valid email like <b>name@example.com</b>.
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <div class="form-input-wrapper">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-input"
+            placeholder="At least 8 characters"
+            required
+          />
+          <span class="toggle-password" id="togglePassword">Show</span>
+        </div>
+        <div class="error-text" id="passwordError">
+          Password must be at least 8 characters long.
+        </div>
+      </div>
+
+      <div class="checkbox-row">
+        <label><input type="checkbox" id="rememberMe" /> Remember me</label>
+        <a href="#" style="color:#f6b400;">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="btn-login">Login</button>
+
+    </form>
+
+    <div class="extra-links">
+      Don’t have an account? <a href="register.html">Create one</a>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const loginForm = document.getElementById("loginForm");
+  const emailInput = document.getElementById("email");
+  const passwordInput = document.getElementById("password");
+  const emailError = document.getElementById("emailError");
+  const passwordError = document.getElementById("passwordError");
+  const togglePassword = document.getElementById("togglePassword");
+  const toast = document.getElementById("toast");
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 1800);
+  }
+
+  togglePassword.addEventListener("click", () => {
+    const type = passwordInput.type === "password" ? "text" : "password";
+    passwordInput.type = type;
+    togglePassword.textContent = type === "password" ? "Show" : "Hide";
+  });
+
+  function isValidEmail(email) {
+    return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email);
+  }
+
+  loginForm.addEventListener("submit", (e) => {
+    let valid = true;
+    emailError.style.display = "none";
+    passwordError.style.display = "none";
+
+    if (!isValidEmail(emailInput.value)) {
+      emailError.style.display = "block";
+      valid = false;
+    }
+
+    if (passwordInput.value.length < 8) {
+      passwordError.style.display = "block";
+      valid = false;
+    }
+
+    if (!valid) {
+      e.preventDefault();
+      showToast("Please fix the errors before logging in.");
+    }
+  });
+</script>
+
+</body>
+</html>

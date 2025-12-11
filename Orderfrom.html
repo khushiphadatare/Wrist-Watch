@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WristWorld - Payment</title>
+  <style>
+    :root{
+      --accent:#0d6efd;
+      --accent-soft:#e0edff;
+      --danger:#e11d48;
+      --muted:#f1f5f9;
+      --card:#ffffff;
+      --radius:14px;
+      --max-width:960px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;
+      background:#f5f7fb;
+      color:#111;
+      min-height:100vh;
+    }
+    header{
+      background:#fff;
+      border-bottom:1px solid #e5e7eb;
+      padding:14px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+    .logo{font-weight:800;font-size:20px;color:var(--accent);}
+    .step-indicator{
+      font-size:13px;
+      color:#6b7280;
+    }
+    .step-indicator span{
+      padding:3px 8px;
+      border-radius:999px;
+      background:#eef2ff;
+      color:#1d4ed8;
+      font-weight:600;
+      margin-right:6px;
+    }
+
+    .page{
+      max-width:var(--max-width);
+      margin:18px auto;
+      padding:0 16px 24px;
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns:2fr 1.4fr;
+      gap:18px;
+    }
+    @media(max-width:768px){
+      .layout{
+        grid-template-columns:1fr;
+      }
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      border:1px solid #e5e7eb;
+      padding:16px 18px 18px;
+      box-shadow:0 10px 20px rgba(15,23,42,0.04);
+    }
+    .card h2{
+      font-size:18px;
+      margin-bottom:8px;
+    }
+    .card p.sub{
+      font-size:13px;
+      color:#6b7280;
+      margin-bottom:12px;
+    }
+
+    .field{
+      margin-bottom:10px;
+    }
+    .field label{
+      display:block;
+      font-size:13px;
+      font-weight:600;
+      margin-bottom:4px;
+    }
+    .req-star{
+      color:var(--danger);
+      margin-left:2px;
+    }
+    .field input,
+    .field textarea,
+    .field select{
+      width:100%;
+      padding:8px 10px;
+      border-radius:10px;
+      border:1px solid #d1d5db;
+      font-size:14px;
+      outline:none;
+      background:#fff;
+    }
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 1px rgba(37,99,235,0.08);
+    }
+    .field input[readonly]{
+      background:#f9fafb;
+      color:#374151;
+      cursor:not-allowed;
+    }
+    textarea{
+      resize:vertical;
+      min-height:60px;
+    }
+
+    .error{
+      font-size:12px;
+      color:var(--danger);
+      margin-top:2px;
+      display:none;
+    }
+
+    .two-col{
+      display:grid;
+      grid-template-columns:1.1fr 1.1fr;
+      gap:10px;
+    }
+    @media(max-width:640px){
+      .two-col{
+        grid-template-columns:1fr;
+      }
+    }
+
+    .summary-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-size:14px;
+      margin:4px 0;
+    }
+    .summary-row.total{
+      font-weight:700;
+      margin-top:10px;
+      padding-top:6px;
+      border-top:1px dashed #d4d4d4;
+    }
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      font-size:12px;
+      background:var(--accent-soft);
+      color:#1d4ed8;
+      padding:4px 8px;
+      border-radius:999px;
+      margin-top:6px;
+    }
+
+    .btn{
+      border-radius:999px;
+      border:none;
+      cursor:pointer;
+      font-size:14px;
+      padding:9px 14px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+    }
+    .btn-primary{
+      background:var(--accent);
+      color:#fff;
+      font-weight:600;
+    }
+    .btn-ghost{
+      background:#e5e7eb;
+      color:#111;
+    }
+    .btn:disabled{
+      opacity:0.6;
+      cursor:not-allowed;
+    }
+    .btn-block{
+      width:100%;
+    }
+
+    .payment-methods{
+      margin-top:8px;
+      font-size:13px;
+      color:#6b7280;
+    }
+    .payment-methods span{
+      display:inline-flex;
+      align-items:center;
+      padding:3px 7px;
+      border-radius:999px;
+      background:#f3f4f6;
+      margin-right:6px;
+    }
+
+    .badge-secure{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      font-size:12px;
+      margin-top:4px;
+      color:#16a34a;
+    }
+
+    .toast{
+      position:fixed;
+      right:18px;
+      bottom:18px;
+      background:#16a34a;
+      color:#fff;
+      padding:10px 14px;
+      border-radius:10px;
+      font-size:13px;
+      display:none;
+      box-shadow:0 10px 20px rgba(22,163,74,0.4);
+      z-index:99;
+    }
+
+    .payment-options{
+      margin-top:10px;
+      padding:8px 10px;
+      border-radius:10px;
+      background:#f9fafb;
+      border:1px solid #e5e7eb;
+      font-size:13px;
+    }
+    .payment-options label{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-bottom:4px;
+      cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">WristWorld</div>
+    <div class="step-indicator"></div>
+  </header>
+
+  <main class="page">
+    <div class="layout">
+
+      <!-- LEFT: Customer & address -->
+      <section class="card">
+        <h2>Payment Details</h2>
+        <p class="sub">Please confirm your details before placing the order.</p>
+
+        <div class="field">
+          <label>Watch Name<span class="req-star">*</span></label>
+          <input type="text" id="watchName" readonly />
+          <div class="error" id="errWatch">Watch details missing. Go back and select a watch again.</div>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <label>Price (₹)<span class="req-star">*</span></label>
+            <input type="text" id="watchPrice" readonly />
+          </div>
+          <div class="field">
+            <label>Quantity<span class="req-star">*</span></label>
+            <input type="number" id="quantity" min="1" value="1" />
+            <div class="error" id="errQty">Please enter a valid quantity (minimum 1).</div>
+          </div>
+        </div>
+
+        <hr style="margin:10px 0;border:none;border-top:1px dashed #e5e7eb"/>
+
+        <div class="field">
+          <label>Full Name<span class="req-star">*</span></label>
+          <input type="text" id="fullName" placeholder="Enter your full name" />
+          <div class="error" id="errName">Please enter your name.</div>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <label>Email<span class="req-star">*</span></label>
+            <input type="email" id="email" placeholder="you@example.com" />
+            <div class="error" id="errEmail">Please enter a valid email address.</div>
+          </div>
+          <div class="field">
+            <label>Phone<span class="req-star">*</span></label>
+            <input type="tel" id="phone" placeholder="10-digit mobile number" />
+            <div class="error" id="errPhone">Please enter a valid 10-digit phone number.</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Delivery Address<span class="req-star">*</span></label>
+          <textarea id="address" placeholder="House no, street, city, pincode"></textarea>
+          <div class="error" id="errAddress">Please enter your full address.</div>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <label>City<span class="req-star">*</span></label>
+            <input type="text" id="city" placeholder="City" />
+            <div class="error" id="errCity">City is required.</div>
+          </div>
+          <div class="field">
+            <label>Pincode<span class="req-star">*</span></label>
+            <input type="text" id="pincode" placeholder="6-digit pincode" />
+            <div class="error" id="errPincode">Please enter a valid 6-digit pincode.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Summary & pay button -->
+      <aside class="card">
+        <h2>Order Summary</h2>
+        <p class="sub">Confirm the watch and charges before you pay.</p>
+
+        <div id="summaryWatch" style="margin-bottom:8px;font-size:14px;font-weight:600;"></div>
+
+        <div class="summary-row">
+          <span>Item price</span>
+          <span id="summaryPrice">₹ 0</span>
+        </div>
+        <div class="summary-row">
+          <span>Quantity</span>
+          <span id="summaryQty">1</span>
+        </div>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="summarySubtotal">₹ 0</span>
+        </div>
+        <div class="summary-row">
+          <span>Delivery</span>
+          <span id="summaryDelivery">Free</span>
+        </div>
+        <div class="summary-row">
+          <span>Taxes & charges</span>
+          <span id="summaryTax">₹ 0</span>
+        </div>
+
+        <div class="summary-row total">
+          <span>Grand Total</span>
+          <span id="summaryTotal">₹ 0</span>
+        </div>
+
+        <!-- Payment options -->
+        <div class="payment-options">
+          <strong>Choose payment option:</strong>
+          <label>
+            <input type="radio" name="payMode" value="online" checked />
+            Online payment (UPI / Card / Net Banking)
+          </label>
+          <label>
+            <input type="radio" name="payMode" value="cod" />
+            Cash on Delivery (pay at the time of delivery)
+          </label>
+        </div>
+
+        <div class="payment-methods">
+          Online payments supported:
+          <span>UPI</span>
+          <span>Credit / Debit Card</span>
+          <span>Net Banking</span>
+        </div>
+
+        <div class="badge-secure">
+          🔒 100% secure and encrypted payment processing
+        </div>
+
+        <div style="margin-top:14px;">
+          <button id="payBtn" class="btn btn-primary btn-block">
+            Place Order & Continue
+          </button>
+        </div>
+
+        <div style="margin-top:8px;text-align:center;font-size:12px;color:#6b7280;">
+          By continuing, you agree to WristWorld's Terms & Conditions.
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="toast" class="toast">Validation message here</div>
+
+  <!-- Razorpay Checkout -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+  <script>
+    function showToast(msg){
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(()=>{ t.style.display = 'none'; }, 1800);
+    }
+
+    function getQueryParam(name){
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(name);
+    }
+
+    function initWatchDetails(){
+      const watchName = getQueryParam('watch');
+      const watchPrice = getQueryParam('price');
+
+      const watchNameInput = document.getElementById('watchName');
+      const watchPriceInput = document.getElementById('watchPrice');
+      const errWatch = document.getElementById('errWatch');
+
+      if(!watchName || !watchPrice){
+        watchNameInput.value = '';
+        watchPriceInput.value = '';
+        errWatch.style.display = 'block';
+        return;
+      }
+
+      errWatch.style.display = 'none';
+      watchNameInput.value = watchName;
+      watchPriceInput.value = watchPrice;
+      document.getElementById('summaryWatch').textContent = watchName;
+      updateSummary();
+    }
+
+    function updateSummary(){
+      const priceVal = parseFloat(document.getElementById('watchPrice').value) || 0;
+      const qtyVal = parseInt(document.getElementById('quantity').value, 10) || 1;
+      const subtotal = priceVal * qtyVal;
+      const tax = Math.round(subtotal * 0.05);
+      const total = subtotal + tax;
+
+      document.getElementById('summaryPrice').textContent = '₹ ' + priceVal.toLocaleString('en-IN');
+      document.getElementById('summaryQty').textContent = qtyVal;
+      document.getElementById('summarySubtotal').textContent = '₹ ' + subtotal.toLocaleString('en-IN');
+      document.getElementById('summaryTax').textContent = '₹ ' + tax.toLocaleString('en-IN');
+      document.getElementById('summaryTotal').textContent = '₹ ' + total.toLocaleString('en-IN');
+    }
+
+    function validateForm(){
+      let ok = true;
+      function showError(id, cond){
+        const el = document.getElementById(id);
+        if(cond){ el.style.display = 'block'; ok=false; }
+        else{ el.style.display = 'none'; }
+      }
+
+      const watchName = document.getElementById('watchName').value.trim();
+      const watchPrice = document.getElementById('watchPrice').value.trim();
+      const qty = document.getElementById('quantity').value.trim();
+      const fullName = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const address = document.getElementById('address').value.trim();
+      const city = document.getElementById('city').value.trim();
+      const pincode = document.getElementById('pincode').value.trim();
+
+      showError('errWatch', !watchName || !watchPrice);
+      showError('errQty', !(qty && Number(qty) >= 1));
+      showError('errName', !fullName);
+
+      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      showError('errEmail', !emailValid);
+
+      const phoneValid = /^\d{10}$/.test(phone);
+      showError('errPhone', !phoneValid);
+
+      const pinValid = /^\d{6}$/.test(pincode);
+      showError('errPincode', !pinValid);
+
+      showError('errAddress', !address);
+      showError('errCity', !city);
+
+      if(!ok){ showToast('Please correct the highlighted fields.'); }
+      return ok;
+    }
+
+    function handlePayment(){
+      if(!validateForm()) return;
+
+      const mode = document.querySelector('input[name="payMode"]:checked').value;
+      const payBtn = document.getElementById('payBtn');
+
+      if(mode === 'cod'){
+        payBtn.disabled = true;
+        payBtn.textContent = 'Placing COD order...';
+        setTimeout(()=>{
+          showToast('You have chosen Cash on Delivery. Your order will be placed.');
+          window.location.href = 'bill.html';
+        }, 1200);
+      }else{
+        // Razorpay integration
+        payBtn.disabled = true;
+        payBtn.textContent = 'Redirecting to secure payment...';
+
+        const watchName = document.getElementById('watchName').value;
+        const totalAmountText = document.getElementById('summaryTotal').textContent.replace(/₹|,/g,'');
+        const totalAmount = parseFloat(totalAmountText) * 100;
+
+        const options = {
+          key: "YOUR_RAZORPAY_KEY", // replace with your test key
+          amount: totalAmount,
+          currency: "INR",
+          name: "WristWorld",
+          description: `Payment for ${watchName}`,
+          handler: function (response){
+            showToast("Payment successful! Payment ID: " + response.razorpay_payment_id);
+            setTimeout(()=>{ window.location.href = 'bill.html'; }, 1200);
+          },
+          prefill: {
+            name: document.getElementById('fullName').value,
+            email: document.getElementById('email').value,
+            contact: document.getElementById('phone').value
+          },
+          theme: { color: "#0d6efd" }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.open();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initWatchDetails();
+
+      document.getElementById('quantity').addEventListener('input', () => {
+        updateSummary();
+      });
+
+      document.getElementById('payBtn').addEventListener('click', handlePayment);
+    });
+  </script>
+</body>
+</html>

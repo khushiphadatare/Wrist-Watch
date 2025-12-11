@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WristWorld - Order Bill</title>
+
+  <style>
+    :root{
+      --accent:#0d6efd;
+      --muted:#f1f5f9;
+      --card:#ffffff;
+      --radius:16px;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{
+      font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;
+      background:#e5ecff;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+    }
+    .bill-wrapper{
+      max-width:520px;
+      width:100%;
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:0 18px 40px rgba(15,23,42,0.18);
+      padding:18px 20px 22px;
+      border:1px solid #e5e7eb;
+    }
+    .bill-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:10px;
+    }
+    .logo{
+      font-weight:800;
+      font-size:20px;
+      color:var(--accent);
+    }
+    .status-pill{
+      padding:4px 10px;
+      border-radius:999px;
+      font-size:12px;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      background:#dcfce7;
+      color:#166534;
+    }
+    .bill-body{
+      margin-top:8px;
+      border-top:1px dashed #e5e7eb;
+      padding-top:12px;
+    }
+    h1{
+      font-size:20px;
+      margin-bottom:4px;
+    }
+    .sub{
+      font-size:13px;
+      color:#6b7280;
+      margin-bottom:10px;
+    }
+    .info-row{
+      display:flex;
+      justify-content:space-between;
+      font-size:13px;
+      margin:2px 0;
+      color:#4b5563;
+    }
+    .info-row span.label{
+      color:#6b7280;
+    }
+    .bill-card{
+      margin-top:10px;
+      border-radius:14px;
+      background:var(--muted);
+      padding:10px 11px;
+      font-size:14px;
+    }
+    .bill-line{
+      display:flex;
+      justify-content:space-between;
+      margin:4px 0;
+    }
+    .bill-line.total{
+      margin-top:8px;
+      padding-top:6px;
+      border-top:1px dashed #d4d4d4;
+      font-weight:700;
+      font-size:15px;
+    }
+    .note{
+      margin-top:10px;
+      font-size:12px;
+      color:#6b7280;
+    }
+    .actions{
+      margin-top:14px;
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .btn{
+      border-radius:999px;
+      border:none;
+      cursor:pointer;
+      font-size:13px;
+      padding:8px 14px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      text-decoration:none;
+    }
+    .btn-primary{
+      background:var(--accent);
+      color:#fff;
+      font-weight:600;
+    }
+    .btn-ghost{
+      background:#e5e7eb;
+      color:#111;
+    }
+
+    /* Notification */
+    #toast{
+      position:fixed;
+      top:20px;
+      right:20px;
+      background:#0d6efd;
+      color:white;
+      padding:12px 18px;
+      border-radius:10px;
+      box-shadow:0 0 20px rgba(0,0,0,0.2);
+      opacity:0;
+      transform:translateY(-20px);
+      transition:0.4s;
+      font-size:14px;
+      z-index:999;
+    }
+    #toast.show{
+      opacity:1;
+      transform:translateY(0);
+    }
+
+  </style>
+</head>
+<body>
+
+  <div id="toast">Order Generated Successfully 🎉</div>
+
+  <div class="bill-wrapper">
+    <div class="bill-header">
+      <div class="logo">WristWorld</div>
+      <div class="status-pill">
+        <span class="icon">✅</span>
+        <span id="statusText">Order Confirmed</span>
+      </div>
+    </div>
+
+    <div class="bill-body">
+
+      <h1>Thank you for your order!</h1>
+      <p class="sub" id="subtitle">Your payment has been received and your watch will be shipped soon.</p>
+
+      <div class="info-row">
+        <span class="label">Order ID</span>
+        <span id="orderId">#WW-0000</span>
+      </div>
+
+      <div class="info-row">
+        <span class="label">Payment Mode</span>
+        <span id="billMode">-</span>
+      </div>
+
+      <div class="info-row" id="paymentIdRow" style="display:none;">
+        <span class="label">Payment ID</span>
+        <span id="billPaymentId">-</span>
+      </div>
+
+      <div class="info-row">
+        <span class="label">Date</span>
+        <span id="orderDate"></span>
+      </div>
+
+      <div class="bill-card">
+        <div class="bill-line">
+          <span id="billWatch">Watch</span>
+          <span id="billPrice">₹ 0</span>
+        </div>
+        <div class="bill-line">
+          <span>Delivery</span>
+          <span>Free</span>
+        </div>
+        <div class="bill-line total">
+          <span>Total Amount</span>
+          <span id="billTotal">₹ 0</span>
+        </div>
+      </div>
+
+      <p class="note">
+        You will receive SMS / Email tracking details soon.
+      </p>
+
+      <div class="actions">
+        <a href="men.html" class="btn btn-ghost">Back to shopping</a>
+        <button class="btn btn-primary" onclick="window.print()">Print / Save Bill</button>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+
+function showToast(){
+  let t = document.getElementById("toast");
+  t.classList.add("show");
+  setTimeout(()=>{ t.classList.remove("show"); }, 3000);
+}
+
+// get values (from URL OR sessionStorage)
+function getParam(name){
+  return new URLSearchParams(window.location.search).get(name);
+}
+
+function getValue(param, storageKey){
+  return getParam(param) || sessionStorage.getItem(storageKey);
+}
+
+function generateOrderId(){
+  const n = Math.floor(100000 + Math.random()*900000);
+  return "WW-" + n;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  const watch = getValue("watch","ww_watch") || "Selected Watch";
+  const total = getValue("total","ww_total") || "0";
+  const mode  = getValue("mode","ww_mode") || "Online";
+  const payid = getValue("payid","ww_payid");
+
+  document.getElementById("orderId").textContent = generateOrderId();
+  document.getElementById("orderDate").textContent = new Date().toLocaleDateString("en-IN");
+
+  document.getElementById("billWatch").textContent = watch;
+  document.getElementById("billPrice").textContent = "₹ " + total;
+  document.getElementById("billTotal").textContent = "₹ " + total;
+  document.getElementById("billMode").textContent = mode;
+
+  if(payid){
+    document.getElementById("paymentIdRow").style.display = "flex";
+    document.getElementById("billPaymentId").textContent = payid;
+  }
+
+  if(mode.toUpperCase() === "COD"){
+    document.getElementById("statusText").textContent = "COD Order Placed";
+    document.getElementById("subtitle").textContent = "Your COD order has been placed successfully.";
+  }
+
+  showToast(); // notification
+
+});
+</script>
+
+</body>
+</html>

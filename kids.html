@@ -1,0 +1,487 @@
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>WristWorld - Men</title>
+  <style>
+    :root{
+      --accent:#0d6efd; --muted:#f1f5f9; --card:#ffffff; --radius:12px;
+      --max-width:1200px;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;margin:0;background:#fafafa;color:#111}
+    header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 18px;background:#fff;border-bottom:1px solid #eee;position:sticky;top:0;z-index:10}
+    .logo{font-weight:800;color:var(--accent);font-size:20px}
+    .search{flex:1;min-width:220px;display:flex;align-items:center;gap:8px}
+    .search input{width:100%;padding:8px 12px;border-radius:999px;border:1px solid #ddd}
+    .icons{display:flex;gap:12px;align-items:center}
+    .btn{padding:8px 12px;border-radius:10px;border:0;cursor:pointer;font-size:14px}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-ghost{background:#f1f5f9;color:#222}
+
+    .page{max-width:var(--max-width);margin:16px auto;padding:0 16px}
+
+    /* Top filter bar */
+    .filter-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+    .filter-chip{position:relative}
+    .chip-btn{border-radius:999px;border:1px solid #ddd;background:#fff;padding:6px 14px;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px}
+    .chip-panel{position:absolute;top:110%;left:0;background:#fff;border-radius:12px;border:1px solid #eee;box-shadow:0 8px 24px rgba(0,0,0,0.12);padding:10px 12px;min-width:220px;display:none;z-index:20}
+    .chip-panel.active{display:block}
+    .chip-panel h4{margin:0 0 6px;font-size:14px}
+    .checkbox-list label{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}
+
+    .filter-actions{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px}
+
+    /* Product grid */
+    .controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:14px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+    .card{background:var(--card);border-radius:12px;padding:12px;border:1px solid #eee;display:flex;flex-direction:column;gap:8px}
+    .thumb{height:180px;background:#f6f8fb;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .thumb img{max-width:100%;max-height:100%;object-fit:cover}
+    .title{font-size:14px;font-weight:600;min-height:38px}
+    .price{font-weight:700;color:#0b6a4a}
+    .meta{display:flex;gap:8px;align-items:center;font-size:13px;color:#666}
+    .card-actions{display:flex;gap:8px;margin-top:auto}
+
+    /* Modal & cart */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;z-index:40}
+    .modal{background:#fff;border-radius:12px;padding:18px;max-width:720px;width:94%;box-shadow:0 8px 30px rgba(0,0,0,0.12)}
+    .modal .row{display:flex;flex-wrap:wrap;gap:16px}
+    .cart-bubble{position:relative}
+    .cart-count{position:absolute;top:-8px;right:-8px;background:#ff5252;color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:12px}
+    .toast{position:fixed;right:18px;bottom:18px;background:#0b6a4a;color:#fff;padding:10px 14px;border-radius:10px;display:none}
+
+    @media (max-width:640px){
+      .controls{flex-direction:column;align-items:flex-start;gap:6px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">WristWorld</div>
+    <div class="search">
+      <input id="searchInput" placeholder="Search product, style & more..." />
+    </div>
+    <div class="icons">
+      <div class="cart-bubble">
+        <button class="btn btn-ghost" id="cartBtn">🛒 Cart</button>
+        <div id="cartCount" class="cart-count" style="display:none">0</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- TOP FILTERS -->
+    <section class="filter-bar">
+      <!-- Price chip (fixed range text only) -->
+      <div class="filter-chip" data-filter="price">
+        <button class="chip-btn">Price ₹100 - ₹500 ▾</button>
+        <div class="chip-panel">
+          <h4>Price range</h4>
+          <p style="font-size:14px;margin:4px 0 8px">Showing watches between <strong>₹595</strong> and <strong>₹5000</strong>.</p>
+          <div class="filter-actions">
+            <button class="btn btn-ghost btn-sm" data-clear="price">Reset</button>
+            <button class="btn btn-primary btn-sm" data-apply="price">Apply</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Strap material chip -->
+      <div class="filter-chip" data-filter="material">
+        <button class="chip-btn">Strap Material ▾</button>
+        <div class="chip-panel">
+          <h4>Strap material</h4>
+          <div class="checkbox-list">
+            <label><input type="checkbox" value="Rubber" class="matcheck"/> Rubber</label>
+            <label><input type="checkbox" value="Leather" class="matcheck"/> Leather</label>
+            <label><input type="checkbox" value="Silicone" class="matcheck"/> Silicone</label>
+            <label><input type="checkbox" value="Plastic" class="matcheck"/> Plastic</label>
+          </div>
+          <div class="filter-actions">
+            <button class="btn btn-ghost btn-sm" data-clear="material">Clear</button>
+            <button class="btn btn-primary btn-sm" data-apply="material">Apply</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Strap color chip -->
+      <div class="filter-chip" data-filter="color">
+        <button class="chip-btn">Strap Color ▾</button>
+        <div class="chip-panel">
+          <h4>Strap color</h4>
+          <div class="checkbox-list">
+            <label><input type="checkbox" value="Pink" class="colorcheck"/> pink</label>
+            <label><input type="checkbox" value="Pale orange" class="colorcheck"/> Pale orange</label>
+            <label><input type="checkbox" value="Black" class="colorcheck"/> Black</label>
+            <label><input type="checkbox" value="Rose Gold" class="colorcheck"/> Rose Gold</label>
+          </div>
+          <div class="filter-actions">
+            <button class="btn btn-ghost btn-sm" data-clear="color">Clear</button>
+            <button class="btn btn-primary btn-sm" data-apply="color">Apply</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sort chip -->
+      <div class="filter-chip" data-filter="sort">
+        <button class="chip-btn">Sort ▾</button>
+        <div class="chip-panel">
+          <h4>Sort by</h4>
+          <select id="sortSelect" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid #ddd;font-size:14px">
+            <option value="popular">Popular</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+          <div class="filter-actions">
+            <span></span>
+            <button class="btn btn-primary btn-sm" data-apply="sort">Apply</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clear all -->
+      <button class="btn btn-ghost" id="clearFilters">Clear all</button>
+    </section>
+
+    <!-- RESULTS + GRID -->
+    <section>
+      <div class="controls">
+        <div>Showing <span id="resultCount">0</span> results (₹595 - ₹5000)</div>
+      </div>
+      <div id="productGrid" class="grid"></div>
+    </section>
+  </main>
+
+  <!-- Modal for View Details -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-hidden="true">
+    <div class="modal" id="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong id="modalTitle"></strong>
+        <button onclick="closeModal()" class="btn">✕</button>
+      </div>
+      <div class="row">
+        <div style="flex:1;min-width:180px"><img id="modalImg" style="width:100%;border-radius:8px;max-height:360px;object-fit:contain"/></div>
+        <div style="flex:1.2">
+          <p id="modalDesc" style="margin-top:6px;color:#444"></p>
+          <div style="margin:8px 0" class="price" id="modalPrice"></div>
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-primary" id="modalAdd">Add to cart</button>
+            <button class="btn btn-ghost" id="modalPay">Payment</button>
+            <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simple cart page / panel -->
+  <div id="cartPage" class="modal-backdrop" style="background:rgba(0,0,0,0.25);">
+    <div class="modal" style="max-width:640px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong>Your Cart</strong>
+        <button class="btn" onclick="closeCart()">✕</button>
+      </div>
+      <div id="cartItems" style="max-height:320px;overflow:auto;font-size:14px"></div>
+      <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-weight:600">
+        <span>Total</span>
+        <span id="cartTotal">₹ 0</span>
+      </div>
+      <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn btn-ghost" onclick="closeCart()">Continue shopping</button>
+        <button class="btn btn-primary" onclick="alert('Checkout flow coming soon')">Checkout</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Added to cart</div>
+
+  <script>
+    // Image placeholder (replace with your final image paths)
+// Images are in the same folder as men.html
+const imgBlue   = 'kid1.png';
+const imgGreen  = 'smart3.jpg';
+const imgBrown  = 'kid2.png';
+const imgRose   = 'kid3.png';
+const imgSilver = 'kid4.png';
+const imgBlack  = 'kid5.png';
+
+
+
+    const products = [
+      {id:1,name:'SpeedStar Kidz',price:130,old:199,rating:4.4,material:'Leather',color:'Pink',img:imgBlue,desc:'Rubber material in a pale orange shade'},
+      {id:2,name:'DinoTime Explorer',price:180,old:null,rating:4.5,material:'Rubber',color:'Pale orange',img:imgGreen,desc:'Soft peach-orange rubber.'},
+      {id:3,name:'StarWarrior Kids Watch',price:170,old:null,rating:5.0,material:'Rubber',color:'Pink',img:imgBrown,desc:'A luxury timepiece with elegant detailing and premium materials'},
+      {id:4,name:'Mini Detective Watch',price:300,old:null,rating:4.4,material:'Rubber',color:'Pink',img:imgRose,desc:'A sleek and durable smartwatch combining style, fitness tracking, and smart notifications..'},
+      {id:5,name:'SuperHero Flash Watch',price:200,old:null,rating:4.2,material:'Rubber',color:'Pink',img:imgSilver,desc:'Slim minimal dial with pink strap.'},
+      {id:6,name:'Mini Detective Watch',price:120,old:140,rating:4.6,material:'Rubber',color:'Black',img:imgBlack,desc:'Sport chronograph with rubber strap, water resistant.'}
+    ];
+
+    let cart = [];
+
+    const grid = document.getElementById('productGrid');
+    const resultCount = document.getElementById('resultCount');
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    const cartCount = document.getElementById('cartCount');
+    const toast = document.getElementById('toast');
+
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalImg = document.getElementById('modalImg');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalPrice = document.getElementById('modalPrice');
+    const modalAdd = document.getElementById('modalAdd');
+    const modalPay = document.getElementById('modalPay');
+
+    const cartPage = document.getElementById('cartPage');
+    const cartItemsEl = document.getElementById('cartItems');
+    const cartTotalEl = document.getElementById('cartTotal');
+
+    // ---------- FILTER STATE ----------
+    let activeMaterials = [];
+    let activeColors = [];
+
+    // ---------- RENDER PRODUCTS ----------
+    function render(list){
+      grid.innerHTML = '';
+      list.forEach(p=>{
+        const card = document.createElement('article');
+        card.className='card';
+        card.innerHTML = `
+          <div class="thumb"><img src="${p.img}" alt="${p.name}"></div>
+          <div class="title">${p.name}</div>
+          <div class="meta"><div>⭐ ${p.rating}</div><div style="margin-left:auto">${p.color}</div></div>
+          <div class="price">₹ ${p.price.toLocaleString()} ${p.old?`<span style="text-decoration:line-through;color:#999;margin-left:8px">₹ ${p.old}</span>`:''}</div>
+          <div class="card-actions">
+            <button class="btn btn-ghost" onclick="viewDetails(${p.id})">View Details</button>
+            <button class="btn btn-primary" onclick="addToCart(${p.id})">Add to cart</button>
+           <button class="btn btn-ghost" onclick="goToBooking(${p.id})">Payment</button>
+
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      resultCount.textContent = list.length;
+    }
+
+    // ---------- FILTER LOGIC ----------
+    function applyFilters(){
+      const q = searchInput.value.trim().toLowerCase();
+
+      let res = products.filter(p=>{
+        if(q && !(p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))) return false;
+        // fixed price range 595 - 5000
+        if(p.price < 100 || p.price > 500) return false;
+        if(activeMaterials.length && !activeMaterials.includes(p.material)) return false;
+        if(activeColors.length && !activeColors.includes(p.color)) return false;
+        return true;
+      });
+
+      const sort = sortSelect.value;
+      if(sort==='price-asc') res.sort((a,b)=>a.price-b.price);
+      if(sort==='price-desc') res.sort((a,b)=>b.price-a.price);
+
+      render(res);
+    }
+
+    // search
+    searchInput.addEventListener('input', applyFilters);
+
+    // sort (when Apply in sort panel clicked we just call applyFilters, but keep listener too)
+    sortSelect.addEventListener('change', applyFilters);
+
+    // chip open / close
+    document.querySelectorAll('.filter-chip').forEach(chip=>{
+      const btn = chip.querySelector('.chip-btn');
+      const panel = chip.querySelector('.chip-panel');
+      if(!btn || !panel) return;
+      btn.addEventListener('click',()=>{
+        const isActive = panel.classList.contains('active');
+        document.querySelectorAll('.chip-panel').forEach(p=>p.classList.remove('active'));
+        if(!isActive) panel.classList.add('active');
+      });
+    });
+
+    // close panels when clicking outside
+    document.addEventListener('click',e=>{
+      if(e.target.closest('.filter-chip')) return;
+      document.querySelectorAll('.chip-panel').forEach(p=>p.classList.remove('active'));
+    });
+
+    // apply & clear buttons inside panels
+    document.querySelectorAll('[data-apply="material"]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        activeMaterials = Array.from(document.querySelectorAll('.matcheck:checked')).map(i=>i.value);
+        applyFilters();
+        document.querySelectorAll('.chip-panel').forEach(p=>p.classList.remove('active'));
+      });
+    });
+
+    document.querySelectorAll('[data-clear="material"]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        document.querySelectorAll('.matcheck').forEach(c=>c.checked=false);
+        activeMaterials = [];
+        applyFilters();
+      });
+    });
+
+    document.querySelectorAll('[data-apply="color"]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        activeColors = Array.from(document.querySelectorAll('.colorcheck:checked')).map(i=>i.value);
+        applyFilters();
+        document.querySelectorAll('.chip-panel').forEach(p=>p.classList.remove('active'));
+      });
+    });
+
+    document.querySelectorAll('[data-clear="color"]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        document.querySelectorAll('.colorcheck').forEach(c=>c.checked=false);
+        activeColors = [];
+        applyFilters();
+      });
+    });
+
+    document.querySelectorAll('[data-apply="sort"]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        applyFilters();
+        document.querySelectorAll('.chip-panel').forEach(p=>p.classList.remove('active'));
+      });
+    });
+
+    // price apply / reset (just closes panel)
+    document.querySelectorAll('[data-apply="price"]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        applyFilters();
+        document.querySelectorAll('.chip-panel').forEach(p=>p.classList.remove('active'));
+      });
+    });
+    document.querySelectorAll('[data-clear="price"]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        applyFilters();
+      });
+    });
+
+    // clear all
+    document.getElementById('clearFilters').addEventListener('click',()=>{
+      searchInput.value='';
+      document.querySelectorAll('.matcheck, .colorcheck').forEach(c=>c.checked=false);
+      activeMaterials = [];
+      activeColors = [];
+      sortSelect.value='popular';
+      applyFilters();
+    });
+
+  
+
+    // ---------- MODAL (VIEW DETAILS) ----------
+    function viewDetails(id){
+      const p = products.find(x=>x.id===id);
+      if(!p) return;
+      modalTitle.textContent = p.name;
+      modalImg.src = p.img;
+      modalDesc.textContent = p.desc;
+      modalPrice.textContent = '₹ ' + p.price.toLocaleString();
+
+      modalAdd.onclick = ()=>{ addToCart(id); closeModal(); };
+      modalPay.onclick = ()=>{ goToBooking(id); };
+
+
+      modalBackdrop.style.display='flex';
+      modalBackdrop.setAttribute('aria-hidden','false');
+    }
+    window.viewDetails = viewDetails; // expose for inline onclick
+
+    function closeModal(){
+      modalBackdrop.style.display='none';
+      modalBackdrop.setAttribute('aria-hidden','true');
+    }
+    window.closeModal = closeModal;
+
+    modalBackdrop.addEventListener('click',e=>{
+      if(e.target===modalBackdrop) closeModal();
+    });
+
+    // ---------- CART ----------
+    function addToCart(id){
+      const p = products.find(x=>x.id===id);
+      if(!p) return;
+      const existing = cart.find(i=>i.id===id);
+      if(existing){
+        existing.qty += 1;
+      } else {
+        cart.push({id:p.id,name:p.name,price:p.price,qty:1});
+      }
+      updateCartUI();
+      showToast('Added to cart');
+    }
+    window.addToCart = addToCart;
+
+    function updateCartUI(){
+      const totalQty = cart.reduce((s,i)=>s+i.qty,0);
+      if(totalQty>0){
+        cartCount.style.display='flex';
+        cartCount.textContent = totalQty;
+      } else {
+        cartCount.style.display='none';
+      }
+    }
+
+    function showToast(text){
+      toast.textContent = text;
+      toast.style.display='block';
+      setTimeout(()=>{ toast.style.display='none'; },1600);
+    }
+
+    // cart page
+    document.getElementById('cartBtn').addEventListener('click',()=>{
+      renderCartPage();
+      cartPage.style.display='flex';
+    });
+
+    function renderCartPage(){
+      if(cart.length===0){
+        cartItemsEl.innerHTML = '<p>Your cart is empty.</p>';
+        cartTotalEl.textContent = '₹ 0';
+        return;
+      }
+      let html = '';
+      let total = 0;
+      cart.forEach(item=>{
+        const line = item.price * item.qty;
+        total += line;
+        html += `<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0">`
+              + `<span>${item.name} (x${item.qty})</span>`
+              + `<span>₹ ${line}</span>`
+              + `</div>`;
+      });
+      cartItemsEl.innerHTML = html;
+      cartTotalEl.textContent = '₹ ' + total.toLocaleString();
+    }
+
+    function closeCart(){
+      cartPage.style.display='none';
+    }
+    window.closeCart = closeCart;
+
+    // hide cart overlay by default
+    cartPage.style.display='none';
+
+    // ---------- INITIAL ----------
+    applyFilters();
+    updateCartUI();
+
+function goToBooking(id){
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+
+  const url = 'booking.html'
+            + '?watch=' + encodeURIComponent(p.name)  // <- changed here
+            + '&price=' + encodeURIComponent(p.price);
+  window.location.href = url;
+}
+window.goToBooking = goToBooking;
+
+  </script>
+</body>
+</html>

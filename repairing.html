@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Stores - WristWorld</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    /* --- same CSS as before, unchanged --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body { background: #f5f5f7; color: #222; }
+
+    header {
+      background: #111;
+      color: #fff;
+      padding: 12px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header .logo { font-size: 1.3rem; font-weight: bold; letter-spacing: 1px; }
+    header nav a { color: #fff; text-decoration: none; margin-left: 18px; font-size: 0.95rem; }
+    header nav a:hover { text-decoration: underline; }
+
+    .page-container { max-width: 1200px; margin: 20px auto 40px auto; padding: 0 15px; }
+    .page-title { font-size: 1.8rem; margin-bottom: 6px; }
+    .page-subtitle { font-size: 0.95rem; color: #555; margin-bottom: 18px; }
+
+    .filter-bar {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 20px;
+    }
+
+    .filter-group { display: flex; align-items: center; gap: 6px; }
+    .filter-label { font-size: 0.9rem; font-weight: 600; }
+
+    select, input[type="text"] {
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 0.9rem;
+    }
+
+    .btn-filter {
+      padding: 7px 14px;
+      border: none;
+      border-radius: 20px;
+      background: #111;
+      color: #fff;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .btn-filter:hover { opacity: 0.9; }
+
+    .stores-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .store-card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .store-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+
+    .store-image-wrapper { width: 100%; height: 160px; overflow: hidden; background: #eee; }
+    .store-image-wrapper img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .store-content { padding: 12px 14px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .store-name { font-size: 1.1rem; font-weight: 700; }
+    .store-location { font-size: 0.85rem; color: #666; }
+
+    .store-features { font-size: 0.88rem; color: #555; margin-top: 4px; }
+    .repair-info { font-size: 0.85rem; margin-top: 4px; font-weight: 600; }
+    .repair-yes { color: #0a8a18; }
+    .repair-no { color: #c02828; }
+
+    .store-rating { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 0.83rem; color: #444; }
+    .stars { font-size: 0.9rem; line-height: 1; }
+    .star-filled { color: #f6b400; }
+    .star-empty { color: #ddd; }
+    .rating-value { font-weight: 600; }
+    .rating-count { font-size: 0.78rem; color: #777; }
+
+    .store-contact { margin-top: 6px; font-size: 0.86rem; color: #444; }
+    .store-contact span { display: block; }
+
+    .store-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .store-footer-left { font-size: 0.8rem; color: #777; }
+    .store-actions { display: flex; gap: 6px; }
+
+    .btn-outline, .btn-secondary {
+      border-radius: 18px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      border: 1px solid #111;
+      background: transparent;
+      color: #111;
+    }
+
+    .btn-secondary { background: #111; color: #fff; }
+    .btn-outline:hover { background: #111; color: #fff; }
+    .btn-secondary:hover { opacity: 0.9; }
+
+    .store-feedback {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #ddd;
+      display: none;
+      font-size: 0.85rem;
+      color: #444;
+    }
+
+    .feedback-list { margin-bottom: 8px; }
+    .feedback-item { margin-bottom: 6px; }
+    .feedback-user { font-weight: 600; margin-right: 4px; }
+    .feedback-text { font-style: italic; }
+
+    .feedback-form { margin-top: 8px; padding: 8px; background: #f7f7f7; border-radius: 8px; }
+    .feedback-form-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+
+    .feedback-form-row input,
+    .feedback-form-row select,
+    .feedback-form-row textarea {
+      flex: 1;
+      min-width: 120px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 0.8rem;
+    }
+
+    .feedback-form-row textarea { resize: vertical; min-height: 40px; }
+
+    .feedback-submit-btn {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 16px;
+      border: none;
+      background: #111;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .feedback-submit-btn:hover { opacity: 0.9; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      z-index: 200;
+    }
+
+    .toast.show { opacity: 1; pointer-events: auto; }
+
+    @media (max-width: 600px) {
+      header { padding: 10px 14px; }
+      .page-title { font-size: 1.5rem; }
+      .filter-bar { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <header>
+    <div class="logo">WristWorld</div>
+    <nav>
+      <a href="home.html">Home</a>
+      <a href="men.html">Men</a>
+      <a href="female.html">Women</a>
+      <a href="repair.html">Stores</a>
+    </nav>
+  </header>
+
+  <div class="page-container">
+    <h1 class="page-title">Stores Near You</h1>
+    <p class="page-subtitle">
+      Find watch stores across different cities, check if repairing is available, and read or add customer feedback.
+    </p>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="filter-label">Country:</span>
+        <select id="countryFilter">
+          <option value="India" selected>India</option>
+          <option value="all">All Countries</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">State:</span>
+        <select id="stateFilter">
+          <option value="Maharashtra" selected>Maharashtra</option>
+          <option value="all">All States</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">District:</span>
+        <select id="districtFilter">
+          <option value="Satara" selected>Satara</option>
+          <option value="all">All Districts</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">Region:</span>
+        <select id="regionFilter">
+          <option value="all">All</option>
+          <option value="Karad">Karad</option>
+          <option value="Wai">Wai</option>
+          <option value="Mahabaleshwar">Mahabaleshwar</option>
+          <option value="Phaltan">Phaltan</option>
+          <option value="Koregaon">Koregaon</option>
+          <option value="Panchgani">Panchgani</option>
+          <option value="Medha">Medha</option>
+          <option value="Man">Man</option>
+          <option value="Khatav">Khatav</option>
+          <option value="Patan">Patan</option>
+          <option value="Jaoli">Jaoli</option>
+          <option value="Khandala">Khandala</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">Repairing:</span>
+        <select id="repairFilter">
+          <option value="all">All</option>
+          <option value="yes">Repairing Available</option>
+          <option value="no">Only Sales</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">Search Store:</span>
+        <input type="text" id="searchStore" placeholder="Store name..." />
+      </div>
+
+      <button class="btn-filter" id="applyFilterBtn">Apply Filters</button>
+      <button class="btn-filter" id="clearFilterBtn" style="background:#444;">Clear</button>
+    </div>
+
+    <div class="stores-grid" id="storesGrid"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Store data
+    const stores = [
+      {
+        id: 1,
+        name: "Titan World",
+        region: "Satara",
+        district: "Satara",
+        state: "Maharashtra",
+        country: "India",
+        rating: 4.8,
+        reviews: 1652,
+        repairing: true,
+        features: "Authorized dealer for Titan, Fossil, Casio. Battery replacement, strap change, cleaning.",
+        address: "Shop No 3 & 4, CTS No 174/D, Ground Floor, Powai Naka, near Shivaji Circle, Raviwar Peth, Satara, Maharashtra 415001",
+        contact: "07825893932",
+        image: "titan.jpg",
+        feedback: [
+          { user: "Rohan", text: "Great collection and quick battery replacement service." },
+          { user: "Sneha", text: "Staff is very helpful, got my strap changed in 10 minutes." }
+        ]
+      },
+      {
+        id: 2,
+        name: "DK Watch Studio",
+        region: "Wai",
+        district: "Satara",
+        state: "Maharashtra",
+        country: "India",
+        rating: 3.6,
+        reviews: 90,
+        repairing: false,
+        features: "Premium and luxury watches. Exclusive designs and gift packing.",
+        address: "Shop No 25, Songir wadi, Shivaji Chowk, Wai, Maharashtra 412803",
+        contact: "+91-9988776655",
+        image: "dk.jpg",
+        feedback: [
+          { user: "Aarti", text: "Beautiful premium watches, perfect for gifting." },
+          { user: "Kunal", text: "No repairing but amazing showroom ambiance." }
+        ]
+      },
+      {
+        id: 3,
+        name: "Sony Watch Care Centre",
+        region: "Man",
+        district: "Satara",
+        state: "Maharashtra",
+        country: "India",
+        rating: 4.0,
+        reviews: 150,
+        repairing: true,
+        features: "Specialized in repairing analog & digital watches. Same-day service for basic issues.",
+        address: "Karol Bagh Market, man, satara",
+        contact: "+91-9123456780",
+         image: "sony.jpg",
+        feedback: [
+          { user: "Farhan", text: "Got my old Casio repaired, works like new." },
+          { user: "Neha", text: "Affordable service and honest suggestions." }
+        ]
+      },
+      {
+        id: 4,
+        name: "Raj Watch Company",
+        region: "Karad",
+        district: "Satara",
+        state: "Maharashtra",
+        country: "India",
+        rating: 4.8,
+        reviews: 200,
+        repairing: true,
+        features: "Smartwatch specialist. Apple, Samsung, Amazfit. Software updates & strap customization.",
+        address: "Shop no.3, Nagarpalika shopping centre, Karad, Maharashtra 415110",
+        contact: "09822786496",
+        image: "raj.jpg",   <!-- changed here -->
+        feedback: [
+          { user: "Priya", text: "Perfect place for smartwatch users, staff knows the tech." },
+          { user: "Rahul", text: "Quick help for my Galaxy Watch pairing issue." }
+        ]
+      },
+      {
+        id: 5,
+        name: "City Time Hub",
+        region: "Khandala",
+        district: "Satara",
+        state: "Maharashtra",
+        country: "India",
+        rating: 4.3,
+        reviews: 75,
+        repairing: true,
+        features: "Authorized dealer for Titan & Casio. Quick battery replacement.",
+        address: "Main Market Road, Karad, Satara, Maharashtra",
+        contact: "+91-8800112233",
+        image: "city.jpg",
+        feedback: [
+          { user: "Siddhesh", text: "Good service and polite staff." }
+        ]
+      },
+      {
+        id: 6,
+        name: "Khatav Watch Studio",
+        region: "Khatav",
+        district: "Satara",
+        state: "Maharashtra",
+        country: "India",
+        rating: 4.1,
+        reviews: 52,
+        repairing: false,
+        features: "Premium watches with gift packing. Best for occasions.",
+        address: "Ganpati Ali, Wai, Satara, Maharashtra",
+        contact: "+91-8899776655",
+         image: "store1.jpg",
+        feedback: [
+          { user: "Prachi", text: "Nice designs, but no repairing facility." }
+        ]
+      },
+      {
+        id: 7,
+        name: "galaxy Watch",
+        region: "Mahabaleshwar",
+        district: "Satara",
+        state: "Maharashtra",
+        country: "India",
+        rating: 4.6,
+        reviews: 98,
+        repairing: true,
+        features: "Tourist-friendly store with popular brands and fast strap changing.",
+        address: "Near Bus Stand, Mahabaleshwar, Satara, Maharashtra",
+        contact: "+91-8877665544",
+        image: "galaxy.jpg",
+        feedback: [
+          { user: "Rohini", text: "Got my strap changed quickly during our trip." }
+        ]
+      },
+      {
+        id: 8,
+        name: "Elite Watches",
+        region: "Phaltan",
+        district: "Satara",
+        state: "Maharashtra",
+        country: "India",
+        rating: 4.0,
+        reviews: 60,
+        repairing: true,
+        features: "Analog & digital watch repairing with warranty on service.",
+        address: "Mangalwar Peth, Phaltan, Satara, Maharashtra",
+        contact: "+91-7766554433",
+        image: "elite.jpg",
+        feedback: [
+          { user: "Ajay", text: "Fair pricing and reliable repairing." }
+        ]
+      },
+      {
+        id: 9,
+        name: "Panchgani time Watch Corner",
+        region: "panchgani",
+        district: "Satara",
+        state: "Maharashtra",
+        country: "India",
+        rating: 4.2,
+        reviews: 64,
+        repairing: false,
+        features: "Budget and mid-range watches, ideal for daily wear.",
+        address: "Near ST Stand, Koregaon, Satara, Maharashtra",
+        contact: "+91-7755443322",
+         image: "time .jpg",
+        feedback: [
+          { user: "Vaibhav", text: "Good variety in affordable range." }
+        ]
+      }
+    ];
+
+    const storesGrid    = document.getElementById("storesGrid");
+    const countryFilter = document.getElementById("countryFilter");
+    const stateFilter   = document.getElementById("stateFilter");
+    const districtFilter= document.getElementById("districtFilter");
+    const regionFilter  = document.getElementById("regionFilter");
+    const repairFilter  = document.getElementById("repairFilter");
+    const searchStore   = document.getElementById("searchStore");
+    const applyFilterBtn= document.getElementById("applyFilterBtn");
+    const clearFilterBtn= document.getElementById("clearFilterBtn");
+    const toast         = document.getElementById("toast");
+
+    function getStarsHTML(rating) {
+      const fullStars = Math.floor(rating);
+      const hasHalf = rating - fullStars >= 0.5;
+      const maxStars = 5;
+      let html = "";
+      for (let i = 1; i <= maxStars; i++) {
+        if (i <= fullStars) html += '<span class="star-filled">&#9733;</span>';
+        else if (i === fullStars + 1 && hasHalf) html += '<span class="star-filled">&#9733;</span>';
+        else html += '<span class="star-empty">&#9733;</span>';
+      }
+      return html;
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function renderStores(list) {
+      storesGrid.innerHTML = "";
+      if (list.length === 0) {
+        storesGrid.innerHTML = "<p>No stores found for selected filters.</p>";
+        return;
+      }
+
+      list.forEach(store => {
+        const card = document.createElement("div");
+        card.className = "store-card";
+
+        const starsHtml = getStarsHTML(store.rating);
+        const repairingText  = store.repairing ? "Repairing Available" : "Only Sales (No Repairing)";
+        const repairingClass = store.repairing ? "repair-yes" : "repair-no";
+
+        let feedbackHtml = "";
+        store.feedback.forEach(fb => {
+          feedbackHtml += `
+            <div class="feedback-item">
+              <span class="feedback-user">${fb.user}:</span>
+              <span class="feedback-text">"${fb.text}"</span>
+            </div>`;
+        });
+
+        card.innerHTML = `
+          <div class="store-image-wrapper">
+            <img src="${store.image}" alt="${store.name}">
+          </div>
+          <div class="store-content">
+            <div class="store-name">${store.name}</div>
+            <div class="store-location">${store.region}, ${store.state}, ${store.country}</div>
+
+            <div class="store-rating">
+              <div class="stars">${starsHtml}</div>
+              <span class="rating-value">${store.rating.toFixed(1)}</span>
+              <span class="rating-count">(${store.reviews} reviews)</span>
+            </div>
+
+            <div class="store-features">${store.features}</div>
+
+            <div class="repair-info ${repairingClass}">
+              ${repairingText}
+            </div>
+
+            <div class="store-contact">
+              <span><strong>Address:</strong> ${store.address}</span>
+              <span><strong>Contact:</strong> ${store.contact}</span>
+            </div>
+
+            <div class="store-footer">
+  <div class="store-footer-left">Store ID: ${store.id}</div>
+  <div class="store-actions">
+    <!-- View Appointments -->
+    <a href="appointments.php?store_id=${store.id}" class="btn-secondary">
+      View Appointments
+    </a>
+
+    <!-- View Feedback -->
+    <button class="btn-secondary" data-storeid="${store.id}" data-action="toggleFeedback">
+      View Feedback
+    </button>
+  </div>
+</div>
+
+            <div class="store-feedback" id="feedback-${store.id}">
+              <strong>Customer Feedback:</strong>
+              <div class="feedback-list" id="feedback-list-${store.id}">
+                ${feedbackHtml}
+              </div>
+
+              <div class="feedback-form">
+                <div class="feedback-form-row">
+                  <input type="text" placeholder="Your name" id="fb-name-${store.id}">
+                  <select id="fb-rating-${store.id}">
+                    <option value="5">5 ★</option>
+                    <option value="4">4 ★</option>
+                    <option value="3">3 ★</option>
+                    <option value="2">2 ★</option>
+                    <option value="1">1 ★</option>
+                  </select>
+                </div>
+                <div class="feedback-form-row">
+                  <textarea placeholder="Write your feedback..." id="fb-text-${store.id}"></textarea>
+                </div>
+                <button class="feedback-submit-btn" data-storeid="${store.id}" data-action="submitFeedback">
+                  Submit Feedback
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        storesGrid.appendChild(card);
+      });
+    }
+
+    function applyFilters() {
+      const countryVal  = countryFilter.value;
+      const stateVal    = stateFilter.value;
+      const districtVal = districtFilter.value;
+      const regionVal   = regionFilter.value;
+      const repairVal   = repairFilter.value;
+      const searchVal   = searchStore.value.toLowerCase().trim();
+
+      const filtered = stores.filter(s => {
+        const matchesCountry  = countryVal  === "all" ? true : s.country === countryVal;
+        const matchesState    = stateVal    === "all" ? true : s.state === stateVal;
+        const matchesDistrict = districtVal === "all" ? true : s.district === districtVal;
+        const matchesRegion   = regionVal   === "all" ? true : s.region === regionVal;
+        const matchesRepair   =
+          repairVal === "all" ? true :
+          repairVal === "yes" ? s.repairing === true :
+                                s.repairing === false;
+        const matchesSearch   = s.name.toLowerCase().includes(searchVal);
+
+        return matchesCountry && matchesState && matchesDistrict &&
+               matchesRegion && matchesRepair && matchesSearch;
+      });
+
+      renderStores(filtered);
+    }
+
+    function clearFilters() {
+      countryFilter.value  = "India";
+      stateFilter.value    = "Maharashtra";
+      districtFilter.value = "Satara";
+      regionFilter.value   = "all";
+      repairFilter.value   = "all";
+      searchStore.value    = "";
+      renderStores(stores);
+    }
+
+    applyFilterBtn.addEventListener("click", applyFilters);
+    clearFilterBtn.addEventListener("click", clearFilters);
+
+    searchStore.addEventListener("keyup", e => {
+      if (e.key === "Enter") applyFilters();
+    });
+
+    storesGrid.addEventListener("click", e => {
+      const btn = e.target;
+      const action = btn.getAttribute("data-action");
+      if (!action) return;
+
+      const storeId = btn.getAttribute("data-storeid");
+
+      if (action === "toggleFeedback") {
+        const feedbackDiv = document.getElementById("feedback-" + storeId);
+        if (feedbackDiv) {
+          const isVisible = feedbackDiv.style.display === "block";
+          feedbackDiv.style.display = isVisible ? "none" : "block";
+          btn.textContent = isVisible ? "View Feedback" : "Hide Feedback";
+        }
+      } else if (action === "submitFeedback") {
+        const nameInput    = document.getElementById("fb-name-" + storeId);
+        const textInput    = document.getElementById("fb-text-" + storeId);
+        const ratingSelect = document.getElementById("fb-rating-" + storeId);
+        const listDiv      = document.getElementById("feedback-list-" + storeId);
+
+        const name   = (nameInput.value || "Anonymous").trim();
+        const text   = textInput.value.trim();
+        const rating = ratingSelect.value;
+
+        if (!text) {
+          showToast("Please enter your feedback first.");
+          return;
+        }
+
+        const newItem = document.createElement("div");
+        newItem.className = "feedback-item";
+        newItem.innerHTML =
+          `<span class="feedback-user">${name} (${rating}★):</span>
+           <span class="feedback-text">"${text}"</span>`;
+        listDiv.appendChild(newItem);
+
+        const store = stores.find(s => s.id == storeId);
+        if (store) store.feedback.push({ user: name, text });
+
+        textInput.value = "";
+        showToast("Thank you for your feedback!");
+      }
+    });
+
+    // first render
+    renderStores(stores);
+  </script>
+</body>
+</html> 
